@@ -31,11 +31,57 @@ Sources: local ASRA transition logs (`ASRA_REPO/asra-arc/data`), Kaggle submissi
 
 Optional: `kagglehub` + `KAGGLE_API_TOKEN` for ARC-AGI-3 competition bundle (`scripts/fetch_kaggle_arc.py`).
 
+## Portfolio site (GitHub Pages)
+
+```bash
+pip install -r requirements-viz.txt
+python3 scripts/build_portfolio_pages.py
+```
+
+Then enable **Settings → Pages → Branch `main` → `/docs`**.
+
+Live URL: `https://ilakkmanoharan.github.io/ASRA-LoRA/`
+
+Interactive explorer (local):
+
+```bash
+streamlit run scripts/explore_streamlit.py
+```
+
+## Train LoRA adapters
+
+### HypothesisLoRA (Dataset 1)
+
+```bash
+pip install -r requirements-train.txt
+python3 train/hypothesis_lora_sft.py --max-rows 5000 --max-steps 120
+python3 eval/hypothesis_lora_eval.py
+bash scripts/run_lora_pipeline.sh   # train + eval + Kaggle cache + Phase 7 sync
+```
+
+### ExplorationLoRA (Dataset 2)
+
+```bash
+python3 train/exploration_lora_sft.py --max-rows 4000 --max-steps 100
+python3 eval/exploration_lora_eval.py
+bash scripts/run_exploration_lora_pipeline.sh
+python3 -m infer.exploration_lora --self-test --limit 5
+```
+
+Merge ARC-AGI-3 research cycle exports:
+
+```bash
+cat ../ilakk-manoharan/arc-agi-3-research/research/datasets/*/dataset2_exploration_cycle.jsonl \
+  >> data/generated/dataset2_next_action_v0.jsonl
+```
+
 ## Layout
 
 ```text
 paper/           Concept paper
-data/            Schemas + generated JSONL
-scripts/         Dataset builders
+data/            Schemas + generated JSONL + reports
+docs/            GitHub Pages portfolio (Tier 1–3)
+scripts/         Dataset builders + viz + Streamlit
+train/           Qwen2.5 LoRA SFT
 private/         Roadmaps, marketing (gitignored)
 ```
