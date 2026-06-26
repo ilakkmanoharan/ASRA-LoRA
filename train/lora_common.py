@@ -87,11 +87,15 @@ def run_sft_trainer(
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    model = AutoModelForCausalLM.from_pretrained(
-        model_name,
-        torch_dtype=dtype,
-        trust_remote_code=True,
-    )
+    load_kwargs: dict = {
+        "torch_dtype": dtype,
+        "trust_remote_code": True,
+        "low_cpu_mem_usage": True,
+    }
+    if device == "cuda":
+        load_kwargs["device_map"] = "auto"
+
+    model = AutoModelForCausalLM.from_pretrained(model_name, **load_kwargs)
     if device == "mps":
         model.to(device)
 
@@ -119,6 +123,7 @@ def run_sft_trainer(
             report_to="none",
             use_cpu=(device == "cpu"),
         ),
+        max_seq_length=512,
     )
     train_result = trainer.train()
     model.save_pretrained(output_dir)

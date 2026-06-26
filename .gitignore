@@ -1,1 +1,6 @@
 private/
+kaggle/exploration-lora-train/cloud_train_config.json
+kaggle/exploration-lora-train/bundle/
+cloud-output/
+adapters/hypothesis-lora-v0/
+adapters/exploration-lora-v0/

@@ -61,12 +61,30 @@ bash scripts/run_lora_pipeline.sh   # train + eval + Kaggle cache + Phase 7 sync
 
 ### ExplorationLoRA (Dataset 2)
 
+**Local** (slow on CPU; use a GPU machine or cloud below):
+
 ```bash
 python3 train/exploration_lora_sft.py --max-rows 4000 --max-steps 100
 python3 eval/exploration_lora_eval.py
 bash scripts/run_exploration_lora_pipeline.sh
 python3 -m infer.exploration_lora --self-test --limit 5
 ```
+
+**Cloud (Kaggle GPU)** — recommended:
+
+1. Add `KAGGLE_API_TOKEN` to [ASRA-LoRA repository secrets](https://github.com/ilakkmanoharan/ASRA-LoRA/settings/secrets/actions).
+2. **Actions → Train ExplorationLoRA (Kaggle GPU) → Run workflow** (defaults: 4000 rows, 100 steps).
+3. When it finishes, download the **exploration-lora-v0** artifact and extract to `adapters/exploration-lora-v0/`, or re-run with **commit weights** enabled (~75MB).
+
+From your machine (same Kaggle token):
+
+```bash
+python3 scripts/cloud_train_exploration_lora.py --max-rows 4000 --max-steps 100
+```
+
+Dry-run locally first: `python3 train/exploration_lora_sft.py --dry-run`
+
+After weights exist at `adapters/exploration-lora-v0/`, the ARC-AGI-3 daily agent uses `exploration_lora` mode instead of heuristics.
 
 Merge ARC-AGI-3 research cycle exports:
 

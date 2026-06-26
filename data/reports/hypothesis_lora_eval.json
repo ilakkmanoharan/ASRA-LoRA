@@ -1,0 +1,39 @@
+{
+  "dataset": "dataset1_action_effect_v0.jsonl",
+  "adapter": "/Users/ilakkmanoharan2026/ASRA-LoRA/adapters/hypothesis-lora-v0",
+  "val_fraction": 0.05,
+  "accuracy": 0.0,
+  "n_eval": 80,
+  "correct": 0,
+  "majority_baseline": 0.525,
+  "confusion_top": [
+    [
+      [
+        "repeated_state",
+        "terminal_transition"
+      ],
+      34
+    ],
+    [
+      [
+        "no_change",
+        "small_change"
+      ],
+      30
+    ],
+    [
+      [
+        "no_change",
+        "terminal_transition"
+      ],
+      8
+    ],
+    [
+      [
+        "repeated_state",
+        "small_change"
+      ],
+      8
+    ]
+  ]
+}

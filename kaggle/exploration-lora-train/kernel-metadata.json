@@ -1,0 +1,13 @@
+{
+  "id": "ilakkmanoharan/asra-lora-exploration-train",
+  "title": "ASRA LoRA Exploration Train",
+  "code_file": "train_exploration_lora.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": []
+}

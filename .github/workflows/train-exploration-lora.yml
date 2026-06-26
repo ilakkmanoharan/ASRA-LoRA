@@ -1,0 +1,81 @@
+name: Train ExplorationLoRA (Kaggle GPU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_rows:
+        description: "Training rows sampled from Dataset 2"
+        type: number
+        default: 4000
+      max_steps:
+        description: "SFT max steps"
+        type: number
+        default: 100
+      commit_weights:
+        description: "Commit adapter weights to repo (large ~75MB)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  cloud-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle client
+        run: pip install kaggle
+
+      - name: Verify Kaggle credentials
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KAGGLE_API_TOKEN" ] && [ -z "$KAGGLE_KEY" ]; then
+            echo "::error::Add KAGGLE_API_TOKEN to ASRA-LoRA repository secrets"
+            exit 1
+          fi
+          echo "Kaggle credentials present"
+
+      - name: Train on Kaggle GPU and download adapter
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          EXPLORATION_LORA_MAX_ROWS: ${{ github.event.inputs.max_rows }}
+          EXPLORATION_LORA_MAX_STEPS: ${{ github.event.inputs.max_steps }}
+        run: |
+          python3 scripts/cloud_train_exploration_lora.py \
+            --max-rows "${{ github.event.inputs.max_rows }}" \
+            --max-steps "${{ github.event.inputs.max_steps }}"
+
+      - name: Upload adapter artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: exploration-lora-v0
+          path: |
+            adapters/exploration-lora-v0/
+            data/reports/exploration_lora_eval.json
+            adapters/manifest.json
+          retention-days: 90
+
+      - name: Commit adapter weights
+        if: github.event.inputs.commit_weights == true
+        run: |
+          git config user.name "asra-lora-cloud-train"
+          git config user.email "asra-lora-cloud-train@users.noreply.github.com"
+          git add adapters/exploration-lora-v0 data/reports/exploration_lora_eval.json adapters/manifest.json
+          if git diff --staged --quiet; then
+            echo "No adapter changes to commit"
+            exit 0
+          fi
+          git commit -m "Cloud train ExplorationLoRA on Kaggle GPU"
+          git push
