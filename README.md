@@ -1,5 +1,7 @@
 # ASRA-LoRA
 
+[Research papers](PAPERS.md)
+
 Adaptive Scientific Reasoning through LoRA fine-tuning on synthetic reasoning traces.
 
 **Paper:** https://sci-layer.vercel.app/articles/asra-lora-adaptive-scientific-reasoning-lora-fine-tuning
